@@ -1,0 +1,47 @@
+﻿@model List<EstateHub.Models.Property>
+
+<div class="container mt-5">
+
+    <h2 class="mb-4">My Saved Properties</h2>
+
+    <div class="row">
+        @if (!Model.Any())
+        {
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    You haven't saved any properties yet.
+                </div>
+            </div>
+        }
+        else
+        {
+            @foreach (var property in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">@property.Title</h5>
+                            <p class="text-muted mb-1">@property.Location</p>
+
+                            <p class="fw-bold text-primary mb-1">
+                                ₹@property.Price
+                            </p>
+
+                            <p class="text-secondary mb-3">
+                                @property.PropertyType
+                            </p>
+
+                            <a asp-controller="Property"
+                               asp-action="Details"
+                               asp-route-id="@property.Id"
+                               class="btn btn-outline-primary w-100">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+</div>

@@ -1,0 +1,105 @@
+﻿@model EstateHub.Models.Property
+
+<div class="container mt-5">
+    <div class="card shadow-sm">
+        <div class="card-body">
+            @if (Model.Images != null && Model.Images.Any())
+            {
+                <div id="propertyCarousel" class="carousel slide mb-4">
+
+                    <div class="carousel-inner">
+                        @for (int i = 0; i < Model.Images.Count; i++)
+                        {
+                            <div class="carousel-item @(i == 0 ? "active" : "")">
+                                <img src="@Model.Images[i].ImageUrl"
+                                     class="d-block w-100 rounded"
+                                     style="height:400px; object-fit:cover;" />
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Previous button -->
+                    <button class="carousel-control-prev" type="button" data-bs-target="#propertyCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+
+                    <!-- Next button -->
+                    <button class="carousel-control-next" type="button" data-bs-target="#propertyCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+
+                </div>
+            }
+
+            <h2 class="card-title mb-3">@Model.Title</h2>
+
+            <p class="text-muted">@Model.Location</p>
+
+            <h4 class="text-primary mb-3">₹@Model.Price</h4>
+
+            <p class="mb-4">@Model.Description</p>
+
+            <div class="mb-3">
+                <strong>Property Type:</strong> @Model.PropertyType
+            </div>
+
+            <div class="mt-4 d-flex flex-column gap-2">
+
+            @if (User.Identity.IsAuthenticated)
+            {
+                if ((bool)ViewBag.AlreadySaved)
+                {
+                    <button class="btn btn-secondary" disabled>
+                        Saved
+                    </button>
+                }
+                else
+                {
+                    <a asp-controller="Property"
+                        asp-action="Save"
+                        asp-route-id="@Model.Id"
+                        class="btn btn-success">
+                        Save Property
+                        </a>
+                    }
+                    @if ((bool)ViewBag.AlreadyInquired)
+                    {
+                        <button class="btn btn-outline-secondary" disabled>
+                            Inquiry Sent
+                        </button>
+                    }
+                    else
+                    {
+                        <form asp-action="SendInquiry" method="post">
+                            <input type="hidden" name="propertyId" value="@Model.Id" />
+
+                        <div class="mb-2">
+                            <label class="form-label">Contact Agent</label>
+                            <textarea name="message" class="form-control" rows="3"
+                                    placeholder="Write your message..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Send Inquiry
+                        </button>
+                    </form>
+                }
+            }
+            else
+            {
+                <a asp-area="Identity"
+                    asp-page="/Account/Login"
+                    class="btn btn-outline-primary">
+                    Login to Save / Contact
+                </a>
+            }
+
+            <a href="/" class="btn btn-secondary mt-2">Back</a>
+
+            </div>
+
+
+
+        </div>
+    </div>
+</div>

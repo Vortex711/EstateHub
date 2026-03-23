@@ -1,0 +1,120 @@
+﻿@model List<EstateHub.Models.Property>
+
+<div class="container mt-5">
+
+    <h2 class="mb-4">Browse Properties</h2>
+
+    <!-- FILTER + SORT FORM -->
+    <form method="get" class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <input type="text" name="location" class="form-control" placeholder="Location"
+                   value="@Context.Request.Query["location"]" />
+        </div>
+
+        <div class="col-md-2">
+            <input type="number" name="minPrice" class="form-control" placeholder="Min Price"
+                   value="@Context.Request.Query["minPrice"]" />
+        </div>
+
+        <div class="col-md-2">
+            <input type="number" name="maxPrice" class="form-control" placeholder="Max Price"
+                   value="@Context.Request.Query["maxPrice"]" />
+        </div>
+
+        <div class="col-md-2">
+            <select name="type" class="form-select">
+                <option value="">All Types</option>
+                @foreach (var item in Html.GetEnumSelectList<EstateHub.Models.PropertyType>())
+                {
+                    <option value="@item.Value"
+                            selected="@(item.Value == Context.Request.Query["type"] ? "selected" : null)">
+                        @item.Text
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <select name="sortOrder" class="form-select">
+                <option value="">Newest</option>
+                <option value="price_asc" selected="@(Context.Request.Query["sortOrder"] == "price_asc")">
+                    Price Low to High
+                </option>
+                <option value="price_desc" selected="@(Context.Request.Query["sortOrder"] == "price_desc")">
+                    Price High to Low
+                </option>
+            </select>
+        </div>
+
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-primary w-100">Go</button>
+        </div>
+
+    </form>
+
+    <!-- PROPERTY LIST -->
+    <div class="row">
+        @if (!Model.Any())
+        {
+            <div class="col-12">
+                <div class="alert alert-info text-center">
+                    No properties found.
+                </div>
+            </div>
+        }
+        else
+        {
+            @foreach (var property in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            @if (property.Images != null && property.Images.Any())
+                            {
+                                <img src="@property.Images.First().ImageUrl"
+                                     class="card-img-top"
+                                     style="height:200px; object-fit:cover;" />
+                            }
+                            <h5 class="card-title">@property.Title</h5>
+                            <p class="text-muted mb-1">@property.Location</p>
+
+                            <p class="fw-bold text-primary mb-1">
+                                ₹@property.Price
+                            </p>
+
+                            <p class="text-secondary mb-3">
+                                @property.PropertyType
+                            </p>
+
+                            <a asp-controller="Property"
+                               asp-action="Details"
+                               asp-route-id="@property.Id"
+                               class="btn btn-outline-primary w-100">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+
+    <!-- PAGINATION -->
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+
+            @for (int i = 1; i <= (int)ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == (int)ViewBag.CurrentPage ? "active" : "")">
+                    <a class="page-link"
+                       href="?page=@i&location=@Context.Request.Query["location"]&minPrice=@Context.Request.Query["minPrice"]&maxPrice=@Context.Request.Query["maxPrice"]&type=@Context.Request.Query["type"]&sortOrder=@Context.Request.Query["sortOrder"]">
+                        @i
+                    </a>
+                </li>
+            }
+
+        </ul>
+    </nav>
+
+</div>

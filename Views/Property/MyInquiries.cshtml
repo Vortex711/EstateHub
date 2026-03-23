@@ -1,0 +1,36 @@
+﻿@model List<EstateHub.Models.Inquiry>
+
+<div class="container mt-5">
+
+    <h2 class="mb-4">My Inquiries</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center">
+            No inquiries yet.
+        </div>
+    }
+    else
+    {
+        @foreach (var inquiry in Model)
+        {
+            <div class="card mb-3 shadow-sm">
+                <div class="card-body">
+                    <h5>@inquiry.Property.Title</h5>
+                    <p class="text-muted">@inquiry.Property.Location</p>
+
+                    <p class="mb-1">
+                        <strong>From:</strong> @inquiry.User.Email
+                    </p>
+
+                    <p>@inquiry.Message</p>
+
+                    <small class="text-secondary">
+                        Sent on @inquiry.CreatedAt
+                    </small>
+                </div>
+            </div>
+        }
+    }
+
+</div>
